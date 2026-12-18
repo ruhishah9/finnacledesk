@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4. It raises a gemini api error which the handler converts into an error message.
 5.
 6.
-7.
+7. the question what is finnacledesk took 82 tokens and 1.2 seconds.
 8.
