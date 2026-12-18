@@ -30,6 +30,18 @@ class GeminiAPIError(Exception):
 
 # Given: LangSmith records each call as an AI step, with its model, tokens and cost.
 # It reads the token counts from the "usage_metadata" in the dict you return.
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+def _call_with_retry(message_text: str, system_instruction: str):
+    """Helper that makes the actual API call with retry logic."""
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    response = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=message_text,
+        config=types.GenerateContentConfig(system_instruction=system_instruction)
+    )
+    return response
+
+
 @traceable(run_type="llm", name="gemini_call",
            metadata={"ls_provider": "google_genai", "ls_model_name": MODEL_NAME})
 def call_gemini(message_text: str, system_instruction: str) -> dict:
@@ -49,4 +61,37 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    start_time = time.time()
+    
+    try:
+        response = _call_with_retry(message_text, system_instruction)
+    except Exception:
+        raise GeminiAPIError("Gemini unavailable after 3 attempts")
+    
+    duration = time.time() - start_time
+    
+    # Extract reply text safely
+    reply = getattr(response, "text", "")
+    if reply is None:
+        reply = ""
+    
+    # Extract token counts safely
+    usage_metadata = getattr(response, "usage_metadata", None)
+    if usage_metadata:
+        input_tokens = getattr(usage_metadata, "prompt_token_count", 0)
+        output_tokens = getattr(usage_metadata, "candidates_token_count", 0)
+        total_tokens = getattr(usage_metadata, "total_token_count", 0)
+    else:
+        input_tokens = 0
+        output_tokens = 0
+        total_tokens = 0
+    
+    return {
+        "reply": reply,
+        "usage_metadata": {
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": total_tokens
+        },
+        "duration": duration
+    }
