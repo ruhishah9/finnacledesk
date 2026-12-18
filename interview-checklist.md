@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2.it uses the handbook search to retrieve relevant rule before generating an answer.
 3.
 4. It raises a gemini api error which the handler converts into an error message.
 5.
-6.
+6.My handbook search uses vector embeddings and similarity comparison(top-k)
 7. the question what is finnacledesk took 82 tokens and 1.2 seconds.
 8.
