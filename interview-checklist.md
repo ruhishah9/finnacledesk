@@ -41,8 +41,13 @@ For each question, write two or three sentences in your own words, with one real
 
 The agent must not access another employee's claims. guard detects the other employee's ID and refuses the request before any AI or tool call
 
+the agent is not allowed to make the final expense-claim decision using AI or manipulated receipt text.
+
 4. It raises a gemini api error which the handler converts into an error message.
 5.
 6.My handbook search uses vector embeddings and similarity comparison(top-k)
+
+set of `(normalized_vendor, expense_date)` pairs to detect duplicate claims
+
 7. the question what is finnacledesk took 82 tokens and 1.2 seconds.
 8.
