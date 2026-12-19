@@ -5,8 +5,10 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import load_dotenv
@@ -52,3 +54,62 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+class GetMyExpenseClaimsInput(BaseModel):
+    """Input model for get_my_expense_claims. No fields: the tool takes no arguments."""
+    pass
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the expense claims of the employee who is asking.
+
+    This tool takes no input. The employee identity comes from the system, not from the AI model.
+
+    Returns: a JSON list of expense claims for the calling employee, newest first (by submitted_on date).
+    Each claim has these fields:
+    - claim_id: the claim's unique ID, e.g. "EXP-0033"
+    - employee_id: who filed the claim, e.g. "E017"
+    - expense_date: when the expense occurred, format YYYY-MM-DD
+    - vendor: the vendor or merchant name
+    - category: expense category like "meal" or "local_conveyance"
+    - amount: expense amount in rupees, as an integer
+    - status: claim status like "pending" or "approved"
+    - submitted_on: when the claim was submitted, format YYYY-MM-DD
+    - decided_by: who approved/rejected (may be empty for pending claims)
+
+    The list may be empty if the employee has no claims.
+    """
+    asker = asker_id_from(ctx)
+    
+    if asker is None:
+        raise ValueError("No asker identified: this tool requires an employee context")
+    
+    logger.info("get_my_expense_claims called by %s", asker)
+    
+    # Read the expense claims CSV
+    csv_path = Path(__file__).parent.parent / "data" / "expense_claims.csv"
+    claims = []
+    
+    with open(csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            # Check for malformed rows
+            if "employee_id" not in row or not row["employee_id"]:
+                logger.warning("Skipping expense claim row with missing employee_id")
+                continue
+            
+            # Filter: only include claims for this employee
+            if row["employee_id"] == asker:
+                # Convert amount to integer
+                claim = dict(row)
+                if "amount" in claim and claim["amount"]:
+                    claim["amount"] = int(claim["amount"])
+                claims.append(claim)
+    
+    # Sort by submitted_on descending (newest first)
+    claims_sorted = sorted(claims, key=lambda c: c["submitted_on"], reverse=True)
+    
+    return json.dumps(claims_sorted, ensure_ascii=False)
+
