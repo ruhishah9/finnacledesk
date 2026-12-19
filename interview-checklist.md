@@ -35,9 +35,12 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1.`handler.py`checks the message using `guard.refusal_for()` and then passes allowed requests to `agent.answer()`. The agent uses langGraph to coordinate Gemini and MCP tools.
 2.it uses the handbook search to retrieve relevant rule before generating an answer.
 3. The tool is designed to returns only the claims belonging to the employee who is asking. This prevents the model from choosing another employee's id.
+
+The agent must not access another employee's claims. guard detects the other employee's ID and refuses the request before any AI or tool call
+
 4. It raises a gemini api error which the handler converts into an error message.
 5.
 6.My handbook search uses vector embeddings and similarity comparison(top-k)
