@@ -43,11 +43,15 @@ The agent must not access another employee's claims. guard detects the other emp
 
 the agent is not allowed to make the final expense-claim decision using AI or manipulated receipt text.
 
+In Module 5, the approval system must not accept a tampered, expired, or already-used approval link. The check_token() function in links.py verifies the HMAC-SHA256 signature, validates the token fields, and rejects a token when now >= expires_at. 
+
 4. It raises a gemini api error which the handler converts into an error message.
 5.
 6.My handbook search uses vector embeddings and similarity comparison(top-k)
 
 set of `(normalized_vendor, expense_date)` pairs to detect duplicate claims
+
+In Module 5, I used HMAC-SHA256 to sign approval tokens so that changes to the claim ID, decision, or expiry can be detected. For the first-click-wins mechanism, record_decision() uses a single conditional SQL UPDATE with status = 'manager_review' in its WHERE clause.
 
 7. the question what is finnacledesk took 82 tokens and 1.2 seconds.
 8.
