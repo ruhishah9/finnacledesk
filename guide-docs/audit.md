@@ -1,9 +1,9 @@
 # Module 6: Audit Trail
 
-## Finish, 2026-12-20T14:38:16Z
+## Finish, 2026-12-20T14:39:32Z
 **Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE \"AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_\". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message \"Module 6: evals in CI\"."
-**Done:** Updated guide-state.md to Finish stage. Writing Finish entry now.
-**Decision:** Preparing for commit.
+**Done:** Updated guide-state.md and audit.md. Staged changes, ran key check (no keys found), committed with message "Module 6: evals in CI". Commit af6b579: 7 files changed, 453 insertions.
+**Decision:** Module 6 complete.
 
 ## Code and test run, 2026-12-20T14:31:50Z
 **Student said:** "go ahead"
