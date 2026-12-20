@@ -36,7 +36,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.`handler.py`checks the message using `guard.refusal_for()` and then passes allowed requests to `agent.answer()`. The agent uses langGraph to coordinate Gemini and MCP tools.
+
 2.it uses the handbook search to retrieve relevant rule before generating an answer.
+
+Module 6 - Our replay evaluation passed 14 of 14 cases, with a 0% hallucination rate (0 of 5 answer cases). We tested scenarios including made-up rules, incorrect citations, and expense-policy violations.
+
 3. The tool is designed to returns only the claims belonging to the employee who is asking. This prevents the model from choosing another employee's id.
 
 The agent must not access another employee's claims. guard detects the other employee's ID and refuses the request before any AI or tool call
@@ -46,7 +50,9 @@ the agent is not allowed to make the final expense-claim decision using AI or ma
 In Module 5, the approval system must not accept a tampered, expired, or already-used approval link. The check_token() function in links.py verifies the HMAC-SHA256 signature, validates the token fields, and rejects a token when now >= expires_at. 
 
 4. It raises a gemini api error which the handler converts into an error message.
-5.
+
+5.FinnacleDesk uses made-up company and employee data for this project, so no real employee or financial information is sent to Gemini. My API keys are stored privately in the .env file and are not shared in Kiro chat or committed to GitHub. The employee asking for claims is identified through ctx.request_context.meta.asker_id, not through an employee ID supplied by the AI or taken from the message.
+
 6.My handbook search uses vector embeddings and similarity comparison(top-k)
 
 set of `(normalized_vendor, expense_date)` pairs to detect duplicate claims
@@ -54,4 +60,8 @@ set of `(normalized_vendor, expense_date)` pairs to detect duplicate claims
 In Module 5, I used HMAC-SHA256 to sign approval tokens so that changes to the claim ID, decision, or expiry can be detected. For the first-click-wins mechanism, record_decision() uses a single conditional SQL UPDATE with status = 'manager_review' in its WHERE clause.
 
 7. the question what is finnacledesk took 82 tokens and 1.2 seconds.
-8.
+
+Module 6 - The evaluation used 16 AI calls, consuming 16,752 input tokens and 1,598 output tokens, with an estimated total cost of $0.0090 (approximately $0.00064 per evaluated case, excluding embeddings). Median recorded latency was 3.73 seconds across 12 cases requiring Gemini. Unauthorized claim access was refused without making any Gemini calls.
+
+8.I worked on FinnacleDesk, an AI-based expense management system, in seven modules over three days. i connected the Gemini API, built a system to find answers from the company handbook, created tools to access employee expense claims securely, and developed an AI agent using LangGraph. i also added rules to check expense claims, a secure manager approval system, and tests to check whether everything worked correctly.
+In the end, all 14 test cases passed, the AI had a 0% hallucination rate across 5 answer cases, the average response time measured by the median was 3.73 seconds, and the estimated total evaluation cost was $0.0090, excluding embeddings. 
